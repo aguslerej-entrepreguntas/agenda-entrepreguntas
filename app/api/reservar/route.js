@@ -1,0 +1,65 @@
+import { sql } from '@/lib/db';
+import { crearEvento } from '@/lib/google';
+import { buscarCloserYEvento, slotsLibres, armarTitulo, armarDescripcion } from '@/lib/agenda';
+
+export const dynamic = 'force-dynamic';
+
+const error = (msg, status = 400) => Response.json({ error: msg }, { status });
+
+export async function POST(req) {
+  const b = await req.json().catch(() => null);
+  if (!b) return error('Datos inválidos.');
+
+  const nombre = String(b.nombre || '').trim().slice(0, 120);
+  const email = String(b.email || '').trim().toLowerCase().slice(0, 200);
+  const inicio = Number(b.inicio);
+  const resp = b.respuestas || {};
+  if (!nombre) return error('Falta tu nombre.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return error('Revisá tu email.');
+  if (!inicio) return error('Elegí un horario.');
+
+  try {
+    const { closer, evento } = await buscarCloserYEvento(b.closer, b.evento);
+    if (!closer || !evento) return error('Este link no está activo.', 404);
+
+    const respuestas = [];
+    for (const q of evento.preguntas || []) {
+      const v = String(resp[q.id] ?? '').trim().slice(0, 3000);
+      if (q.requerida && !v) return error('Falta responder: ' + q.texto.split('\n').pop());
+      if (v && (q.tipo === 'desplegable' || (q.tipo === 'opciones' && !q.otro)) && !q.opciones.includes(v)) {
+        return error('Revisá la respuesta a: ' + q.texto.split('\n').pop());
+      }
+      respuestas.push({ id: q.id, pregunta: q.texto, respuesta: v });
+    }
+
+    // Se vuelve a chequear contra el calendario en el momento de reservar.
+    const libres = await slotsLibres(closer, evento);
+    if (!libres.includes(inicio)) return error('Ese horario se acaba de ocupar. Elegí otro, por favor.', 409);
+
+    const fin = inicio + evento.duracion * 60e3;
+    const [choque] = await sql`
+      select id from agenda_reservas
+      where closer_id = ${closer.id} and inicio < ${new Date(fin)} and fin > ${new Date(inicio)}
+        and creado > now() - interval '10 minutes'`;
+    if (choque) return error('Ese horario se acaba de ocupar. Elegí otro, por favor.', 409);
+
+    const ev = await crearEvento(closer.email, {
+      titulo: armarTitulo(evento, closer, nombre),
+      descripcion: armarDescripcion(evento, nombre, email, respuestas),
+      inicio, fin, zona: closer.zona,
+      lead: { nombre, email },
+    });
+
+    await sql`
+      insert into agenda_reservas
+        (closer_id, evento_id, closer_nombre, evento_nombre, inicio, fin, lead_nombre, lead_email, lead_zona, respuestas, google_event_id, meet_link)
+      values
+        (${closer.id}, ${evento.id}, ${closer.nombre}, ${evento.nombre}, ${new Date(inicio)}, ${new Date(fin)},
+         ${nombre}, ${email}, ${String(b.zona || '').slice(0, 60)}, ${sql.json(respuestas)}, ${ev.id || null}, ${ev.hangoutLink || null})`;
+
+    return Response.json({ ok: true, inicio, meet: ev.hangoutLink || '' });
+  } catch (e) {
+    console.error('reservar', e);
+    return error('No pudimos agendar la reunión. Probá de nuevo o escribinos.', 500);
+  }
+}

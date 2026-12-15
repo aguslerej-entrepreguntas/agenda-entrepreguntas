@@ -1,0 +1,31 @@
+'use client';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+
+const ITEMS = [
+  ['/admin/equipo', 'Equipo'],
+  ['/admin/eventos', 'Eventos'],
+  ['/admin/reservas', 'Reservas'],
+  ['/admin/google', 'Google'],
+];
+
+export default function Nav() {
+  const path = usePathname();
+  async function salir() {
+    await fetch('/api/logout', { method: 'POST' });
+    window.location.href = '/login';
+  }
+  return (
+    <>
+      <div className="top">
+        <Link href="/admin" className="logo">entrepreguntas<span>.</span> <span style={{ color: 'var(--gris)', fontWeight: 600 }}>agenda</span></Link>
+        <button className="link" onClick={salir}>Salir</button>
+      </div>
+      <nav className="nav">
+        {ITEMS.map(([href, label]) => (
+          <Link key={href} href={href} className={path.startsWith(href) ? 'activo' : ''}>{label}</Link>
+        ))}
+      </nav>
+    </>
+  );
+}
