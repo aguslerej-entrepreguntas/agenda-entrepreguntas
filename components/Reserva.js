@@ -1,7 +1,9 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
+import Telefono from './Telefono';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const telefonoValido = (v) => { const d = v.replace(/\D/g, ''); return v.startsWith('+') && d.length >= 8 && d.length <= 15; };
 
 export default function Reserva({ closer, evento, prefill }) {
   const [zona, setZona] = useState('America/Argentina/Buenos_Aires');
@@ -68,6 +70,9 @@ export default function Reserva({ closer, evento, prefill }) {
     for (const q of evento.preguntas) {
       respuestas[q.id] = valor(q);
       if (q.requerida && !respuestas[q.id]) return setError('Falta responder: ' + q.texto.split('\n').pop());
+      if (q.tipo === 'telefono' && respuestas[q.id] && !telefonoValido(respuestas[q.id])) {
+        return setError('Revisá el número de ' + q.texto.split('\n').pop() + '.');
+      }
     }
     setEnviando(true);
     try {
@@ -137,7 +142,7 @@ export default function Reserva({ closer, evento, prefill }) {
           <input id="f-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
 
           {evento.preguntas.map((q) => (
-            <Pregunta key={q.id} q={q}
+            <Pregunta key={q.id} q={q} zona={zona}
               valor={resp[q.id] || ''} setValor={(v) => setResp((r) => ({ ...r, [q.id]: v }))}
               otro={otros[q.id] || ''} setOtro={(v) => setOtros((o) => ({ ...o, [q.id]: v }))} />
           ))}
@@ -152,14 +157,14 @@ export default function Reserva({ closer, evento, prefill }) {
           <div className="check">✓</div>
           <h1>¡Listo, quedó agendada!</h1>
           <p className="sub">{fechaLarga(elegido)} con {closer.nombre}.</p>
-          <p className="sub" style={{ marginTop: 10 }}>Te llegó la invitación a tu email con el link de Google Meet.</p>
+          <p className="sub" style={{ marginTop: 10 }}>Te mandamos la confirmación y la invitación de Google Calendar a {email.trim()}, con el link de Google Meet. También te vamos a recordar la reunión el día antes y 1 hora antes.</p>
         </div>
       )}
     </div>
   );
 }
 
-function Pregunta({ q, valor, setValor, otro, setOtro }) {
+function Pregunta({ q, zona, valor, setValor, otro, setOtro }) {
   const id = 'q-' + q.id;
   return (
     <div>
@@ -183,9 +188,7 @@ function Pregunta({ q, valor, setValor, otro, setOtro }) {
       )}
       {q.tipo === 'texto_largo' && <textarea id={id} value={valor} onChange={(e) => setValor(e.target.value)} />}
       {q.tipo === 'texto' && <input id={id} type="text" value={valor} onChange={(e) => setValor(e.target.value)} />}
-      {q.tipo === 'telefono' && (
-        <input id={id} type="tel" autoComplete="tel" placeholder="+54 9 11 1234-5678" value={valor} onChange={(e) => setValor(e.target.value)} />
-      )}
+      {q.tipo === 'telefono' && <Telefono id={id} zona={zona} onChange={setValor} />}
     </div>
   );
 }

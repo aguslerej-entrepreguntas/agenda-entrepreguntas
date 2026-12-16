@@ -1,4 +1,6 @@
+import { after } from 'next/server';
 import { sql } from '@/lib/db';
+import { enviarConfirmacion } from '@/lib/avisos';
 import { crearEvento } from '@/lib/google';
 import { buscarCloserYEvento, slotsLibres, armarTitulo, armarDescripcion } from '@/lib/agenda';
 
@@ -29,7 +31,11 @@ export async function POST(req) {
       if (v && (q.tipo === 'desplegable' || (q.tipo === 'opciones' && !q.otro)) && !q.opciones.includes(v)) {
         return error('Revisá la respuesta a: ' + q.texto.split('\n').pop());
       }
-      respuestas.push({ id: q.id, pregunta: q.texto, respuesta: v });
+      if (v && q.tipo === 'telefono') {
+        const d = v.replace(/\D/g, '');
+        if (!v.startsWith('+') || d.length < 8 || d.length > 15) return error('Revisá el número de ' + q.texto.split('\n').pop() + '.');
+      }
+      respuestas.push({ id: q.id, tipo: q.tipo, pregunta: q.texto, respuesta: v });
     }
 
     // Se vuelve a chequear contra el calendario en el momento de reservar.
@@ -50,12 +56,22 @@ export async function POST(req) {
       lead: { nombre, email },
     });
 
-    await sql`
+    const [fila] = await sql`
       insert into agenda_reservas
         (closer_id, evento_id, closer_nombre, evento_nombre, inicio, fin, lead_nombre, lead_email, lead_zona, respuestas, google_event_id, meet_link)
       values
         (${closer.id}, ${evento.id}, ${closer.nombre}, ${evento.nombre}, ${new Date(inicio)}, ${new Date(fin)},
-         ${nombre}, ${email}, ${String(b.zona || '').slice(0, 60)}, ${sql.json(respuestas)}, ${ev.id || null}, ${ev.hangoutLink || null})`;
+         ${nombre}, ${email}, ${String(b.zona || '').slice(0, 60)}, ${sql.json(respuestas)}, ${ev.id || null}, ${ev.hangoutLink || null})
+      returning id`;
+    // Si reserva con menos de un día de anticipación, el recordatorio de 24 h no se manda (ya le llega la confirmación).
+    if (inicio - Date.now() < 26 * 3600e3) {
+      await sql`update agenda_reservas set mail_24h = now() where id = ${fila.id}`.catch((e) => console.error('mail_24h', e.message));
+    }
+
+    // El mail de confirmación sale después de responderle al lead, para que no espere.
+    after(async () => {
+      try { await enviarConfirmacion(fila.id); } catch (e) { console.error('confirmacion', fila.id, e); }
+    });
 
     return Response.json({ ok: true, inicio, meet: ev.hangoutLink || '' });
   } catch (e) {
