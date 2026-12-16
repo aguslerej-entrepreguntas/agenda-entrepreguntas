@@ -81,14 +81,16 @@ export default function Reserva({ closer, evento, prefill }) {
         body: JSON.stringify({ closer: closer.slug, evento: evento.slug, nombre, email, inicio: elegido, zona, respuestas }),
       });
       const j = await r.json();
-      if (r.status === 409) { setPaso(1); cargar(); setErrSlots(j.error); return; }
+      if (r.status === 409) { setPaso(1); cargar(); setErrSlots(j.error); setEnviando(false); return; }
       if (!r.ok) throw new Error(j.error);
-      setPaso(3); window.scrollTo(0, 0);
+      // Página de éxito, con el día y el closer arriba.
+      const q = new URLSearchParams({ closer: closer.nombre, evento: evento.nombre, inicio: String(elegido) });
+      window.location.assign('/gracias?' + q);
+      return; // el botón queda en "Agendando…" hasta que abre la página de éxito
     } catch (err) {
       setError(err.message || 'No pudimos agendar la reunión.');
-    } finally {
-      setEnviando(false);
     }
+    setEnviando(false);
   }
 
   return (
