@@ -7,7 +7,7 @@ export async function GET(req) {
   try {
     const { closer, evento } = await buscarCloserYEvento(p.get('closer'), p.get('evento'));
     if (!closer || !evento) return Response.json({ error: 'Este link no está activo.' }, { status: 404 });
-    const slots = await slotsLibres(closer, evento);
+    const slots = await slotsLibres(closer, evento, Date.now(), p.get('dias'));
     return Response.json({ slots });
   } catch (e) {
     console.error('slots', e);

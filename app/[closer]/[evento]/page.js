@@ -25,6 +25,7 @@ export default async function EventoPage({ params, searchParams }) {
         descripcion: evento.descripcion, preguntas: evento.preguntas,
       }}
       prefill={{ nombre: typeof sp.nombre === 'string' ? sp.nombre : '', email: typeof sp.email === 'string' ? sp.email : '' }}
+      dias={typeof sp.dias === 'string' ? sp.dias : ''}
     />
   );
 }

@@ -14,8 +14,8 @@ export async function POST(req) {
   try {
     const c = validarCloser(await req.json());
     const [fila] = await sql`
-      insert into agenda_closers (slug, nombre, email, zona, horario, activo, orden)
-      values (${c.slug}, ${c.nombre}, ${c.email}, ${c.zona}, ${sql.json(c.horario)}, ${c.activo},
+      insert into agenda_closers (slug, nombre, email, zona, horario, activo, dias_adelante, max_por_dia, orden)
+      values (${c.slug}, ${c.nombre}, ${c.email}, ${c.zona}, ${sql.json(c.horario)}, ${c.activo}, ${c.dias_adelante}, ${c.max_por_dia},
               (select coalesce(max(orden), 0) + 1 from agenda_closers))
       returning *`;
     return Response.json(fila);
