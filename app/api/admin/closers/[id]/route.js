@@ -10,7 +10,7 @@ export async function PUT(req, { params }) {
     const [fila] = await sql`
       update agenda_closers set slug = ${c.slug}, nombre = ${c.nombre}, email = ${c.email}, zona = ${c.zona},
         horario = ${sql.json(c.horario)}, activo = ${c.activo},
-        dias_adelante = ${c.dias_adelante}, max_por_dia = ${c.max_por_dia}
+        dias_adelante = ${c.dias_adelante}, max_por_dia = ${c.max_por_dia}, anticipacion_horas = ${c.anticipacion_horas}
       where id = ${Number(id)} returning *`;
     if (!fila) return Response.json({ error: 'No existe' }, { status: 404 });
     return Response.json(fila);
