@@ -72,7 +72,6 @@ function resumenHorario(h) {
 function TarjetaCloser({ c, eventos, origen, conectado, onEdit }) {
   const [acceso, setAcceso] = useState(null);
   const [copiado, setCopiado] = useState('');
-  const [masDias, setMasDias] = useState(7);
 
   async function probar() {
     setAcceso({ cargando: true });
@@ -126,14 +125,6 @@ function TarjetaCloser({ c, eventos, origen, conectado, onEdit }) {
               <code>{url}</code>
               <button className="btn chico" onClick={() => copiar(url)}>{copiado === url ? 'Copiado' : 'Copiar'}</button>
               <a className="btn claro chico" href={url} target="_blank" rel="noreferrer">Abrir</a>
-            </div>
-            <div className="fila" style={{ gap: 6, marginTop: 6 }}>
-              <span className="muted">Para un lead puntual, link con más días:</span>
-              <input type="number" min="1" max="60" value={masDias} onChange={(x) => setMasDias(x.target.value)} style={{ width: 70, padding: '5px 8px' }} />
-              <span className="muted">días</span>
-              <button className="btn claro chico" onClick={() => copiar(`${url}?dias=${Number(masDias) || 7}`)}>
-                {copiado === `${url}?dias=${Number(masDias) || 7}` ? 'Copiado' : 'Copiar'}
-              </button>
             </div>
           </div>
         );
@@ -233,7 +224,7 @@ function EditorCloser({ closer, onCancel, onSaved, onDeleted }) {
         <div>
           <label className="campo">Se puede agendar hasta (días adelante)</label>
           <input type="number" min="1" max="60" value={c.dias_adelante ?? 4} onChange={(e) => set('dias_adelante', e.target.value)} />
-          <div className="muted" style={{ marginTop: 4 }}>Ej: 4 → desde hoy hasta dentro de 4 días. Para un lead puntual podés copiar un link con más días desde la tarjeta.</div>
+          <div className="muted" style={{ marginTop: 4 }}>Ej: 4 → desde hoy hasta dentro de 4 días. Subilo cuando el closer tenga que ofrecer calls más adelante.</div>
         </div>
         <div>
           <label className="campo">Máximo de calls por día</label>
