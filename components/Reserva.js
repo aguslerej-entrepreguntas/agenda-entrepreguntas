@@ -5,7 +5,7 @@ import Telefono from './Telefono';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const telefonoValido = (v) => { const d = v.replace(/\D/g, ''); return v.startsWith('+') && d.length >= 8 && d.length <= 15; };
 
-export default function Reserva({ closer, evento, prefill }) {
+export default function Reserva({ closer, evento, prefill, dias }) {
   const [zona, setZona] = useState('America/Argentina/Buenos_Aires');
   const [slots, setSlots] = useState(null);
   const [errSlots, setErrSlots] = useState('');
@@ -36,7 +36,7 @@ export default function Reserva({ closer, evento, prefill }) {
   async function cargar() {
     setSlots(null); setErrSlots(''); setDiaSel(null);
     try {
-      const r = await fetch(`/api/slots?closer=${encodeURIComponent(closer.slug)}&evento=${encodeURIComponent(evento.slug)}`, { cache: 'no-store' });
+      const r = await fetch(`/api/slots?closer=${encodeURIComponent(closer.slug)}&evento=${encodeURIComponent(evento.slug)}${dias ? '&dias=' + encodeURIComponent(dias) : ''}`, { cache: 'no-store' });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error);
       setSlots(j.slots);
@@ -78,7 +78,7 @@ export default function Reserva({ closer, evento, prefill }) {
     try {
       const r = await fetch('/api/reservar', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ closer: closer.slug, evento: evento.slug, nombre, email, inicio: elegido, zona, respuestas }),
+        body: JSON.stringify({ closer: closer.slug, evento: evento.slug, nombre, email, inicio: elegido, zona, respuestas, dias }),
       });
       const j = await r.json();
       if (r.status === 409) { setPaso(1); cargar(); setErrSlots(j.error); setEnviando(false); return; }

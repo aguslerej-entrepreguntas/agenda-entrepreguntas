@@ -39,7 +39,7 @@ export async function POST(req) {
     }
 
     // Se vuelve a chequear contra el calendario en el momento de reservar.
-    const libres = await slotsLibres(closer, evento);
+    const libres = await slotsLibres(closer, evento, Date.now(), b.dias);
     if (!libres.includes(inicio)) return error('Ese horario se acaba de ocupar. Elegí otro, por favor.', 409);
 
     const fin = inicio + evento.duracion * 60e3;

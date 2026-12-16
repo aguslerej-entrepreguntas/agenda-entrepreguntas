@@ -14,7 +14,7 @@ const ZONAS = [
   ['America/New_York', 'EE.UU. (Este)'],
 ];
 const NUEVO = {
-  nombre: '', slug: '', email: '', zona: 'America/Argentina/Buenos_Aires', activo: true,
+  nombre: '', slug: '', email: '', zona: 'America/Argentina/Buenos_Aires', activo: true, dias_adelante: 4, max_por_dia: 3,
   horario: { 1: [['09:00', '18:00']], 2: [['09:00', '18:00']], 3: [['09:00', '18:00']], 4: [['09:00', '18:00']], 5: [['09:00', '18:00']] },
 };
 
@@ -72,6 +72,7 @@ function resumenHorario(h) {
 function TarjetaCloser({ c, eventos, origen, conectado, onEdit }) {
   const [acceso, setAcceso] = useState(null);
   const [copiado, setCopiado] = useState('');
+  const [masDias, setMasDias] = useState(7);
 
   async function probar() {
     setAcceso({ cargando: true });
@@ -108,6 +109,9 @@ function TarjetaCloser({ c, eventos, origen, conectado, onEdit }) {
         </div>
       </div>
       <p className="muted" style={{ margin: '6px 0 0' }}>{c.email} · {resumenHorario(c.horario)}</p>
+      <p className="muted" style={{ margin: '4px 0 0' }}>
+        Agenda hasta <b>{c.dias_adelante ?? 4} días</b> adelante · {Number(c.max_por_dia ?? 3) ? <>máximo <b>{c.max_por_dia ?? 3} calls por día</b></> : 'sin máximo de calls por día'}
+      </p>
       {(acceso?.permiso === 'reader' || acceso?.permiso === 'freeBusyReader' || acceso?.permiso === 'ninguno') && (
         <p className="muted" style={{ marginTop: 8 }}>
           Pedile a {c.nombre} que entre a Google Calendar → ⚙️ Configuración → su calendario → &quot;Compartir con personas específicas&quot; y te dé el permiso <b>Hacer cambios en eventos</b>.
@@ -122,6 +126,14 @@ function TarjetaCloser({ c, eventos, origen, conectado, onEdit }) {
               <code>{url}</code>
               <button className="btn chico" onClick={() => copiar(url)}>{copiado === url ? 'Copiado' : 'Copiar'}</button>
               <a className="btn claro chico" href={url} target="_blank" rel="noreferrer">Abrir</a>
+            </div>
+            <div className="fila" style={{ gap: 6, marginTop: 6 }}>
+              <span className="muted">Para un lead puntual, link con más días:</span>
+              <input type="number" min="1" max="60" value={masDias} onChange={(x) => setMasDias(x.target.value)} style={{ width: 70, padding: '5px 8px' }} />
+              <span className="muted">días</span>
+              <button className="btn claro chico" onClick={() => copiar(`${url}?dias=${Number(masDias) || 7}`)}>
+                {copiado === `${url}?dias=${Number(masDias) || 7}` ? 'Copiado' : 'Copiar'}
+              </button>
             </div>
           </div>
         );
@@ -216,6 +228,19 @@ function EditorCloser({ closer, onCancel, onSaved, onDeleted }) {
         })}
       </div>
       <p className="muted">Además, todo evento marcado como &quot;Ocupado&quot; en su Google Calendar bloquea ese horario.</p>
+
+      <div className="grid2" style={{ marginTop: 6 }}>
+        <div>
+          <label className="campo">Se puede agendar hasta (días adelante)</label>
+          <input type="number" min="1" max="60" value={c.dias_adelante ?? 4} onChange={(e) => set('dias_adelante', e.target.value)} />
+          <div className="muted" style={{ marginTop: 4 }}>Ej: 4 → desde hoy hasta dentro de 4 días. Para un lead puntual podés copiar un link con más días desde la tarjeta.</div>
+        </div>
+        <div>
+          <label className="campo">Máximo de calls por día</label>
+          <input type="number" min="0" max="50" value={c.max_por_dia ?? 3} onChange={(e) => set('max_por_dia', e.target.value)} />
+          <div className="muted" style={{ marginTop: 4 }}>Cuando llega a este número, ese día deja de aparecer en su link. 0 = sin máximo.</div>
+        </div>
+      </div>
 
       <label className="fila" style={{ marginTop: 14 }}>
         <input type="checkbox" checked={c.activo} onChange={(e) => set('activo', e.target.checked)} /> Activo (si lo destildás, su link deja de funcionar)
