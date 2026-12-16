@@ -1,4 +1,4 @@
-import { procesarRecordatorios } from '@/lib/avisos';
+import { procesarRecordatorios, procesarRechazos } from '@/lib/avisos';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -11,7 +11,9 @@ export async function GET(req) {
     return Response.json({ error: 'No autorizado' }, { status: 401 });
   }
   try {
-    return Response.json(await procesarRecordatorios());
+    const recordatorios = await procesarRecordatorios();
+    const rechazos = await procesarRechazos().catch((e) => ({ error: e.message }));
+    return Response.json({ ...recordatorios, rechazos });
   } catch (e) {
     console.error('recordatorios', e);
     return Response.json({ error: e.message }, { status: 500 });
