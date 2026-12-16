@@ -9,7 +9,7 @@ export async function PUT(req, { params }) {
     const e = validarEvento(await req.json());
     const [fila] = await sql`
       update agenda_eventos set slug = ${e.slug}, nombre = ${e.nombre}, duracion = ${e.duracion}, intervalo = ${e.intervalo},
-        margen = ${e.margen}, anticipacion_horas = ${e.anticipacion_horas}, dias_adelante = ${e.dias_adelante},
+        margen = ${e.margen}, anticipacion_horas = ${e.anticipacion_horas}, dias_adelante = ${e.dias_adelante}, max_por_dia = ${e.max_por_dia},
         titulo = ${e.titulo}, descripcion = ${e.descripcion}, preguntas = ${sql.json(e.preguntas)}, activo = ${e.activo}
       where id = ${Number(id)} returning *`;
     if (!fila) return Response.json({ error: 'No existe' }, { status: 404 });

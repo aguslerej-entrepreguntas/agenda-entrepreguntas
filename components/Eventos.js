@@ -9,7 +9,7 @@ const TIPOS = [
   ['telefono', 'Teléfono'],
 ];
 const NUEVO = {
-  nombre: '', slug: '', duracion: 45, intervalo: 30, margen: 0, anticipacion_horas: 3, dias_adelante: 14,
+  nombre: '', slug: '', duracion: 45, intervalo: 30, margen: 0, anticipacion_horas: 3, dias_adelante: 4, max_por_dia: 0,
   titulo: '{evento} — {lead} y {closer}', descripcion: '', preguntas: [], activo: true,
 };
 
@@ -46,7 +46,7 @@ export default function Eventos({ inicial }) {
               <button className="btn claro chico" onClick={() => setEditando(e.id)}>Editar</button>
             </div>
             <p className="muted" style={{ margin: '6px 0 0' }}>
-              /{e.slug} · {e.duracion} min · {e.preguntas.length} preguntas · hasta {e.dias_adelante} días adelante
+              /{e.slug} · {e.duracion} min · {e.preguntas.length} preguntas · hasta {e.dias_adelante} días adelante · {e.max_por_dia ? `máx. ${e.max_por_dia} por día por closer` : 'sin límite por día'}
             </p>
           </div>
         )
@@ -112,7 +112,8 @@ function EditorEvento({ evento, onCancel, onSaved, onDeleted }) {
         {num('intervalo', 'Turnos cada (min)', 'Ej: 30 → 9:00, 9:30, 10:00…')}
         {num('margen', 'Margen entre reuniones (min)')}
         {num('anticipacion_horas', 'Anticipación mínima (horas)')}
-        {num('dias_adelante', 'Días hacia adelante')}
+        {num('dias_adelante', 'Días hacia adelante (máximo)', 'Ej: 4 → se puede agendar desde hoy hasta dentro de 4 días')}
+        {num('max_por_dia', 'Máximo de reuniones por día', 'Por closer, de este evento. 0 = sin límite')}
       </div>
       <label className="campo">Título del evento en el calendario</label>
       <input type="text" value={e.titulo} onChange={(x) => set('titulo', x.target.value)} />

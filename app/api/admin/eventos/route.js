@@ -14,8 +14,8 @@ export async function POST(req) {
   try {
     const e = validarEvento(await req.json());
     const [fila] = await sql`
-      insert into agenda_eventos (slug, nombre, duracion, intervalo, margen, anticipacion_horas, dias_adelante, titulo, descripcion, preguntas, activo, orden)
-      values (${e.slug}, ${e.nombre}, ${e.duracion}, ${e.intervalo}, ${e.margen}, ${e.anticipacion_horas}, ${e.dias_adelante},
+      insert into agenda_eventos (slug, nombre, duracion, intervalo, margen, anticipacion_horas, dias_adelante, max_por_dia, titulo, descripcion, preguntas, activo, orden)
+      values (${e.slug}, ${e.nombre}, ${e.duracion}, ${e.intervalo}, ${e.margen}, ${e.anticipacion_horas}, ${e.dias_adelante}, ${e.max_por_dia},
               ${e.titulo}, ${e.descripcion}, ${sql.json(e.preguntas)}, ${e.activo},
               (select coalesce(max(orden), 0) + 1 from agenda_eventos))
       returning *`;
