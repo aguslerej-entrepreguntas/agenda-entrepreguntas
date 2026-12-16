@@ -14,7 +14,7 @@ const ZONAS = [
   ['America/New_York', 'EE.UU. (Este)'],
 ];
 const NUEVO = {
-  nombre: '', slug: '', email: '', zona: 'America/Argentina/Buenos_Aires', activo: true, dias_adelante: 4, max_por_dia: 3,
+  nombre: '', slug: '', email: '', zona: 'America/Argentina/Buenos_Aires', activo: true, dias_adelante: 4, max_por_dia: 3, anticipacion_horas: 18,
   horario: { 1: [['09:00', '18:00']], 2: [['09:00', '18:00']], 3: [['09:00', '18:00']], 4: [['09:00', '18:00']], 5: [['09:00', '18:00']] },
 };
 
@@ -109,7 +109,7 @@ function TarjetaCloser({ c, eventos, origen, conectado, onEdit }) {
       </div>
       <p className="muted" style={{ margin: '6px 0 0' }}>{c.email} · {resumenHorario(c.horario)}</p>
       <p className="muted" style={{ margin: '4px 0 0' }}>
-        Agenda hasta <b>{c.dias_adelante ?? 4} días</b> adelante · {Number(c.max_por_dia ?? 3) ? <>máximo <b>{c.max_por_dia ?? 3} calls por día</b></> : 'sin máximo de calls por día'}
+        Agenda desde <b>{c.anticipacion_horas ?? 18} h</b> después de reservar y hasta <b>{c.dias_adelante ?? 4} días</b> adelante · {Number(c.max_por_dia ?? 3) ? <>máximo <b>{c.max_por_dia ?? 3} calls por día</b></> : 'sin máximo de calls por día'}
       </p>
       {(acceso?.permiso === 'reader' || acceso?.permiso === 'freeBusyReader' || acceso?.permiso === 'ninguno') && (
         <p className="muted" style={{ marginTop: 8 }}>
@@ -220,7 +220,12 @@ function EditorCloser({ closer, onCancel, onSaved, onDeleted }) {
       </div>
       <p className="muted">Además, todo evento marcado como &quot;Ocupado&quot; en su Google Calendar bloquea ese horario.</p>
 
-      <div className="grid2" style={{ marginTop: 6 }}>
+      <div className="grid3" style={{ marginTop: 6 }}>
+        <div>
+          <label className="campo">Horas mínimas de anticipación</label>
+          <input type="number" min="0" max="720" value={c.anticipacion_horas ?? 18} onChange={(e) => set('anticipacion_horas', e.target.value)} />
+          <div className="muted" style={{ marginTop: 4 }}>Ej: 18 → el lead solo ve horarios que empiezan 18 horas o más después del momento en que agenda.</div>
+        </div>
         <div>
           <label className="campo">Se puede agendar hasta (días adelante)</label>
           <input type="number" min="1" max="60" value={c.dias_adelante ?? 4} onChange={(e) => set('dias_adelante', e.target.value)} />

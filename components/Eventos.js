@@ -111,7 +111,6 @@ function EditorEvento({ evento, onCancel, onSaved, onDeleted }) {
         {num('duracion', 'Duración (min)')}
         {num('intervalo', 'Turnos cada (min)', 'Ej: 30 → 9:00, 9:30, 10:00…')}
         {num('margen', 'Margen entre reuniones (min)')}
-        {num('anticipacion_horas', 'Anticipación mínima (horas)')}
       </div>
       <label className="campo">Título del evento en el calendario</label>
       <input type="text" value={e.titulo} onChange={(x) => set('titulo', x.target.value)} />
