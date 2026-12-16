@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 // Mismos videos que la página de éxito anterior (pre-asesoria.subscribepage.io).
 const VIDEO_CONFIRMACION = 'o41utp9hJPU';
 const HISTORIAS = [
+  ['Joaco', 'De ingeniero a coach', 'jFva4ivjyjI'],
+  ['Georgi', 'De la corpo a consultora de marca', 'KAQeLZj8OQo'],
   ['Gigi', 'Consultoría para profesionales', 'Q9PaSgisrjk'],
   ['Nico', 'Coach para profesionales', 'pi97RDH9oE4'],
   ['Sele', 'Asesora de finanzas', 'dpTQfpTr6u4'],
@@ -15,8 +17,6 @@ const HISTORIAS = [
   ['Juanjo', 'Coach marca personal', 'YXe7Cy0jHGA'],
   ['Jenny', 'Terapeuta holística', 'QWkOKmqSnYo'],
   ['Ale', 'Coach de ventas', 'Npg2lZ5-scA'],
-  ['Joaco', 'De ingeniero a coach', 'jFva4ivjyjI'],
-  ['Georgi', 'De la corpo a consultora de marca', 'KAQeLZj8OQo'],
 ];
 
 const embed = (id, auto) => `https://www.youtube-nocookie.com/embed/${id}?rel=0${auto ? '&autoplay=1' : ''}`;
