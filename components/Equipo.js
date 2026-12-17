@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { BASE } from '@/lib/base';
 
 const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 const ZONAS = [
@@ -35,7 +36,7 @@ export default function Equipo({ inicial, eventos, google }) {
     <>
       {!google.conectado && (
         <div className="card" style={{ borderColor: 'var(--naranja)' }}>
-          <b>Falta conectar Google.</b> Sin eso los links no muestran horarios. <a href="/admin/google">Conectar ahora</a>
+          <b>Falta conectar Google.</b> Sin eso los links no muestran horarios. <a href={BASE + '/admin/google'}>Conectar ahora</a>
         </div>
       )}
 
@@ -75,7 +76,7 @@ function TarjetaCloser({ c, eventos, origen, conectado, onEdit }) {
 
   async function probar() {
     setAcceso({ cargando: true });
-    const r = await fetch(`/api/admin/closers/${c.id}/acceso`);
+    const r = await fetch(`${BASE}/api/admin/closers/${c.id}/acceso`);
     const j = await r.json();
     setAcceso(r.ok ? { permiso: j.permiso } : { error: j.error });
   }
@@ -117,7 +118,7 @@ function TarjetaCloser({ c, eventos, origen, conectado, onEdit }) {
         </p>
       )}
       {c.activo && eventos.map((e) => {
-        const url = `${origen}/${c.slug}/${e.slug}`;
+        const url = `${origen}${BASE}/${c.slug}/${e.slug}`;
         return (
           <div key={e.id} style={{ marginTop: 10 }}>
             <div className="muted">{e.nombre}</div>
@@ -149,7 +150,7 @@ function EditorCloser({ closer, onCancel, onSaved, onDeleted }) {
 
   async function guardar() {
     setGuardando(true); setError('');
-    const r = await fetch(esNuevo ? '/api/admin/closers' : `/api/admin/closers/${c.id}`, {
+    const r = await fetch(BASE + (esNuevo ? '/api/admin/closers' : `/api/admin/closers/${c.id}`), {
       method: esNuevo ? 'POST' : 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(c),
     });
     const j = await r.json();
@@ -160,7 +161,7 @@ function EditorCloser({ closer, onCancel, onSaved, onDeleted }) {
 
   async function eliminar() {
     if (!window.confirm(`¿Eliminar a ${c.nombre}? Su link deja de funcionar.`)) return;
-    await fetch(`/api/admin/closers/${c.id}`, { method: 'DELETE' });
+    await fetch(`${BASE}/api/admin/closers/${c.id}`, { method: 'DELETE' });
     onDeleted();
   }
 
