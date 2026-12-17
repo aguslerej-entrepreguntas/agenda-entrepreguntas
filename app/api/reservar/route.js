@@ -1,6 +1,6 @@
 import { after } from 'next/server';
 import { sql } from '@/lib/db';
-import { enviarConfirmacion } from '@/lib/avisos';
+import { enviarConfirmacion, enviarAvisoCloser } from '@/lib/avisos';
 import { crearEvento } from '@/lib/google';
 import { buscarCloserYEvento, slotsLibres, armarTitulo, armarDescripcion } from '@/lib/agenda';
 
@@ -68,9 +68,10 @@ export async function POST(req) {
       await sql`update agenda_reservas set mail_24h = now() where id = ${fila.id}`.catch((e) => console.error('mail_24h', e.message));
     }
 
-    // El mail de confirmación sale después de responderle al lead, para que no espere.
+    // El mail de confirmación al lead y el aviso al closer salen después de responderle al lead, para que no espere.
     after(async () => {
       try { await enviarConfirmacion(fila.id); } catch (e) { console.error('confirmacion', fila.id, e); }
+      try { await enviarAvisoCloser(fila.id); } catch (e) { console.error('aviso closer', fila.id, e); }
     });
 
     return Response.json({ ok: true, inicio, meet: ev.hangoutLink || '' });
