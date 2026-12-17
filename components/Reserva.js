@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import Telefono from './Telefono';
+import { BASE } from '@/lib/base';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const telefonoValido = (v) => { const d = v.replace(/\D/g, ''); return v.startsWith('+') && d.length >= 8 && d.length <= 15; };
@@ -36,7 +37,7 @@ export default function Reserva({ closer, evento, prefill, dias }) {
   async function cargar() {
     setSlots(null); setErrSlots(''); setDiaSel(null);
     try {
-      const r = await fetch(`/api/slots?closer=${encodeURIComponent(closer.slug)}&evento=${encodeURIComponent(evento.slug)}${dias ? '&dias=' + encodeURIComponent(dias) : ''}`, { cache: 'no-store' });
+      const r = await fetch(`${BASE}/api/slots?closer=${encodeURIComponent(closer.slug)}&evento=${encodeURIComponent(evento.slug)}${dias ? '&dias=' + encodeURIComponent(dias) : ''}`, { cache: 'no-store' });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error);
       setSlots(j.slots);
@@ -76,7 +77,7 @@ export default function Reserva({ closer, evento, prefill, dias }) {
     }
     setEnviando(true);
     try {
-      const r = await fetch('/api/reservar', {
+      const r = await fetch(BASE + '/api/reservar', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ closer: closer.slug, evento: evento.slug, nombre, email, inicio: elegido, zona, respuestas, dias }),
       });
@@ -85,7 +86,7 @@ export default function Reserva({ closer, evento, prefill, dias }) {
       if (!r.ok) throw new Error(j.error);
       // Página de éxito, con el día y el closer arriba.
       const q = new URLSearchParams({ closer: closer.nombre, evento: evento.nombre, inicio: String(elegido) });
-      window.location.assign('/gracias?' + q);
+      window.location.assign(BASE + '/gracias?' + q);
       return; // el botón queda en "Agendando…" hasta que abre la página de éxito
     } catch (err) {
       setError(err.message || 'No pudimos agendar la reunión.');
