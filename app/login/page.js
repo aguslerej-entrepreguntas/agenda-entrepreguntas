@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { BASE } from '@/lib/base';
 
 export default function Login() {
   const [pass, setPass] = useState('');
@@ -9,8 +10,8 @@ export default function Login() {
   async function entrar(e) {
     e.preventDefault();
     setCargando(true); setError('');
-    const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pass }) });
-    if (r.ok) window.location.href = '/admin';
+    const r = await fetch(BASE + '/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pass }) });
+    if (r.ok) window.location.href = BASE + '/admin';
     else { setError('Contraseña incorrecta.'); setCargando(false); }
   }
 

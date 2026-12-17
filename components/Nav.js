@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { BASE } from '@/lib/base';
 
 const ITEMS = [
   ['/admin/equipo', 'Equipo'],
@@ -12,8 +13,8 @@ const ITEMS = [
 export default function Nav() {
   const path = usePathname();
   async function salir() {
-    await fetch('/api/logout', { method: 'POST' });
-    window.location.href = '/login';
+    await fetch(BASE + '/api/logout', { method: 'POST' });
+    window.location.href = BASE + '/login';
   }
   return (
     <>

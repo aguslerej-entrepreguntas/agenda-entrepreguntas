@@ -1,4 +1,5 @@
 import { estadoConexion } from '@/lib/google';
+import { BASE } from '@/lib/base';
 
 export default async function GooglePage({ searchParams }) {
   const sp = await searchParams;
@@ -13,7 +14,7 @@ export default async function GooglePage({ searchParams }) {
       ) : (
         <p>Todavía no está conectada. Conectá la cuenta de Google donde ves los calendarios de los closers.</p>
       )}
-      <a className={'btn' + (g.conectado ? ' claro' : '')} href="/api/google/connect">{g.conectado ? 'Volver a conectar' : 'Conectar con Google'}</a>
+      <a className={'btn' + (g.conectado ? ' claro' : '')} href={BASE + '/api/google/connect'}>{g.conectado ? 'Volver a conectar' : 'Conectar con Google'}</a>
       <p className="muted" style={{ marginTop: 16 }}>
         Google va a mostrar el aviso &quot;Google no verificó esta app&quot;. Tocá <b>Configuración avanzada</b> → <b>Ir a …</b> y aceptá los permisos.
         Es tu propia app.

@@ -1,4 +1,5 @@
 import { sql } from '@/lib/db';
+import { BASE } from '@/lib/base';
 
 const fmt = (d) => new Intl.DateTimeFormat('es-AR', {
   timeZone: 'America/Argentina/Buenos_Aires', weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false,
@@ -15,7 +16,7 @@ export default async function ReservasPage({ searchParams }) {
     <div className="card">
       <div className="entre">
         <h2 style={{ margin: 0 }}>{verPasadas ? 'Reservas pasadas' : 'Próximas reservas'}</h2>
-        <a href={verPasadas ? '/admin/reservas' : '/admin/reservas?ver=pasadas'}>{verPasadas ? 'Ver próximas' : 'Ver pasadas'}</a>
+        <a href={BASE + (verPasadas ? '/admin/reservas' : '/admin/reservas?ver=pasadas')}>{verPasadas ? 'Ver próximas' : 'Ver pasadas'}</a>
       </div>
       <p className="muted">Horarios en hora de Argentina. Solo aparecen las reservas hechas desde esta agenda. En verde, los mails que ya le llegaron al lead.</p>
       {filas.length === 0 ? <p className="sub" style={{ marginTop: 16 }}>Todavía no hay reservas.</p> : (

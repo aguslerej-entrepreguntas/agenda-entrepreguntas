@@ -1,10 +1,11 @@
 import { cookies } from 'next/headers';
 import { esAdmin } from '@/lib/auth';
 import { appUrl, canjearCodigo } from '@/lib/google';
+import { BASE } from '@/lib/base';
 
 export async function GET(req) {
   const url = new URL(req.url);
-  const base = appUrl(req);
+  const base = appUrl(req) + BASE;
   const volver = (q) => Response.redirect(base + '/admin/google?' + q);
   if (!(await esAdmin())) return Response.redirect(base + '/login');
 
