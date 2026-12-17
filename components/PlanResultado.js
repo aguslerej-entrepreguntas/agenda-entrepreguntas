@@ -12,6 +12,8 @@ const MENSAJES = [
   'Últimos retoques…',
 ];
 
+export const CIERRE = 'Esta oferta tranquilamente se puede vender. Pero siempre es mejor revisarla con un asesor antes de salir a quemar tu red de contactos o de hacer cualquier cosa en redes. Agendá una sesión de diagnóstico: es 100% gratuita.';
+
 const primerNombre = (n) => String(n || '').trim().split(/\s+/)[0] || '';
 const usd = (n) => 'USD ' + Number(n || 0).toLocaleString('es-AR');
 
@@ -169,18 +171,12 @@ export default function PlanResultado({ token, nombre, objetivo, planInicial, ag
           </section>
         )}
 
-        {agenda ? (
+        {agenda && (
           <section className="pl-sec pl-final" id="agendar">
-            <h2>Revisemos tu plan juntos</h2>
-            <p>{plan.proximo_paso}</p>
-            <p className="sub" style={{ marginTop: 8 }}>Es una sesión de diagnóstico por Google Meet, sin costo. Elegís el horario que te quede mejor.</p>
-            <a className="btn naranja grande" href={agenda} onClick={clickAgenda}>Agendar mi sesión de diagnóstico</a>
-          </section>
-        ) : (
-          <section className="pl-sec pl-final">
-            <h2>Guardá este plan</h2>
-            <p>Te lo mandamos por mail para que lo tengas a mano. Mientras tanto, en Instagram compartimos todas las semanas cómo otros profesionales pasaron de la corpo a la consultoría.</p>
-            <a className="btn claro grande" href="https://www.instagram.com/entrepreguntas_/" target="_blank" rel="noreferrer">Seguir a @entrepreguntas_</a>
+            <h2>Revisá tu oferta con un asesor</h2>
+            <p>{CIERRE}</p>
+            <a className="btn naranja grande" href={agenda} onClick={clickAgenda}>Agendar mi sesión de diagnóstico gratuita</a>
+            <p className="sub" style={{ marginTop: 10 }}>Es 100% gratuita, por Google Meet. Elegís el horario que te quede mejor.</p>
           </section>
         )}
 
@@ -190,7 +186,7 @@ export default function PlanResultado({ token, nombre, objetivo, planInicial, ag
 
       {agenda && (
         <div className="pl-pegajoso">
-          <a className="btn naranja" href={agenda} onClick={clickAgenda}>Agendar mi sesión de diagnóstico</a>
+          <a className="btn naranja" href={agenda} onClick={clickAgenda}>Agendar mi sesión de diagnóstico gratuita</a>
         </div>
       )}
     </div>
