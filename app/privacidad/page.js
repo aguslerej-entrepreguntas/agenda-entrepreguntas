@@ -22,9 +22,13 @@ export default function Privacidad() {
           El uso de la información recibida de las APIs de Google cumple con la Política de datos de usuario de los servicios de API de Google,
           incluidos los requisitos de uso limitado.</p>
 
+        <h3>Diagnóstico y plan personalizado</h3>
+        <p>Si completás el diagnóstico, guardamos tus respuestas, tu nombre, tu email, tu WhatsApp y tu usuario de Instagram
+          para armarte el plan, mandártelo por mail y contactarte. Para redactar el plan, tus respuestas se procesan con la API de Claude (Anthropic).</p>
+
         <h3>Con quién los compartimos</h3>
         <p>No vendemos ni compartimos tus datos con terceros. Se guardan en los servicios que usamos para que la agenda funcione
-          (Google, Vercel y Supabase).</p>
+          (Google, Vercel, Supabase, Resend y Anthropic).</p>
 
         <h3>Tus derechos</h3>
         <p>Podés pedirnos ver, corregir o borrar tus datos escribiéndonos por Instagram a @entrepreguntas_.</p>

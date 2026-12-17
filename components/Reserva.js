@@ -15,7 +15,8 @@ export default function Reserva({ closer, evento, prefill, dias }) {
   const [paso, setPaso] = useState(1);
   const [nombre, setNombre] = useState(prefill.nombre || '');
   const [email, setEmail] = useState(prefill.email || '');
-  const [resp, setResp] = useState({});
+  const [resp, setResp] = useState(prefill.respuestas || {});
+  const yaRespondidas = useMemo(() => new Set(Object.keys(prefill.respuestas || {})), [prefill.respuestas]);
   const [otros, setOtros] = useState({});
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -79,7 +80,7 @@ export default function Reserva({ closer, evento, prefill, dias }) {
     try {
       const r = await fetch(BASE + '/api/reservar', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ closer: closer.slug, evento: evento.slug, nombre, email, inicio: elegido, zona, respuestas, dias }),
+        body: JSON.stringify({ closer: closer.slug, evento: evento.slug, nombre, email, inicio: elegido, zona, respuestas, dias, diag: prefill.diag || '' }),
       });
       const j = await r.json();
       if (r.status === 409) { setPaso(1); cargar(); setErrSlots(j.error); setEnviando(false); return; }
@@ -144,7 +145,7 @@ export default function Reserva({ closer, evento, prefill, dias }) {
           <label className="q" htmlFor="f-email">Email <span className="req">*</span></label>
           <input id="f-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
 
-          {evento.preguntas.map((q) => (
+          {evento.preguntas.filter((q) => !yaRespondidas.has(q.id)).map((q) => (
             <Pregunta key={q.id} q={q} zona={zona}
               valor={resp[q.id] || ''} setValor={(v) => setResp((r) => ({ ...r, [q.id]: v }))}
               otro={otros[q.id] || ''} setOtro={(v) => setOtros((o) => ({ ...o, [q.id]: v }))} />

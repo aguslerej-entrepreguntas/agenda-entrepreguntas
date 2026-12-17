@@ -49,9 +49,17 @@ export async function POST(req) {
         and creado > now() - interval '10 minutes'`;
     if (choque) return error('Ese horario se acaba de ocupar. Elegí otro, por favor.', 409);
 
+    // Si viene del quiz (/plan), el closer ve el link al plan en el evento.
+    const diag = String(b.diag || '').slice(0, 60);
+    const [d] = diag
+      ? await sql`select id, token from agenda_diagnosticos where token = ${diag}`.catch(() => [])
+      : await sql`select id, token from agenda_diagnosticos where lower(email) = ${email} and creado > now() - interval '30 days' order by creado desc limit 1`.catch(() => []);
+    let descripcion = armarDescripcion(evento, nombre, email, respuestas);
+    if (d && process.env.APP_URL) descripcion = `Plan del diagnóstico (quiz): ${process.env.APP_URL.replace(/\/$/, '')}/plan/${d.token}\n\n` + descripcion;
+
     const ev = await crearEvento(closer.email, {
       titulo: armarTitulo(evento, closer, nombre),
-      descripcion: armarDescripcion(evento, nombre, email, respuestas),
+      descripcion,
       inicio, fin, zona: closer.zona,
       lead: { nombre, email },
     });
@@ -63,6 +71,7 @@ export async function POST(req) {
         (${closer.id}, ${evento.id}, ${closer.nombre}, ${evento.nombre}, ${new Date(inicio)}, ${new Date(fin)},
          ${nombre}, ${email}, ${String(b.zona || '').slice(0, 60)}, ${sql.json(respuestas)}, ${ev.id || null}, ${ev.hangoutLink || null})
       returning id`;
+    if (d) await sql`update agenda_diagnosticos set reserva_id = ${fila.id}, agendo = now() where id = ${d.id}`.catch((e) => console.error('diag agendo', e.message));
     // Si reserva con menos de un día de anticipación, el recordatorio de 24 h no se manda (ya le llega la confirmación).
     if (inicio - Date.now() < 26 * 3600e3) {
       await sql`update agenda_reservas set mail_24h = now() where id = ${fila.id}`.catch((e) => console.error('mail_24h', e.message));
