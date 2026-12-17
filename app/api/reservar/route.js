@@ -1,5 +1,6 @@
 import { after } from 'next/server';
 import { sql } from '@/lib/db';
+import { BASE } from '@/lib/base';
 import { enviarConfirmacion, enviarAvisoCloser } from '@/lib/avisos';
 import { crearEvento } from '@/lib/google';
 import { buscarCloserYEvento, slotsLibres, armarTitulo, armarDescripcion } from '@/lib/agenda';
@@ -55,7 +56,7 @@ export async function POST(req) {
       ? await sql`select id, token from agenda_diagnosticos where token = ${diag}`.catch(() => [])
       : await sql`select id, token from agenda_diagnosticos where lower(email) = ${email} and creado > now() - interval '30 days' order by creado desc limit 1`.catch(() => []);
     let descripcion = armarDescripcion(evento, nombre, email, respuestas);
-    if (d && process.env.APP_URL) descripcion = `Plan del diagnóstico (quiz): ${process.env.APP_URL.replace(/\/$/, '')}/plan/${d.token}\n\n` + descripcion;
+    if (d && process.env.APP_URL) descripcion = `Plan del diagnóstico (quiz): ${process.env.APP_URL.replace(/\/$/, '')}${BASE}/plan/${d.token}\n\n` + descripcion;
 
     const ev = await crearEvento(closer.email, {
       titulo: armarTitulo(evento, closer, nombre),
