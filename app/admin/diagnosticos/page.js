@@ -91,7 +91,7 @@ export default async function DiagnosticosPage({ searchParams }) {
                       {d.agendo ? <span className="pill verde">Agendó</span>
                         : d.contactado ? <span className="pill">Contactado</span>
                           : <span className="pill gris">Sin agendar</span>}
-                      {!d.plan && <div className="muted" style={{ marginTop: 4 }}>{d.error ? 'Error en el plan' : 'Plan pendiente'}</div>}
+                      {!d.plan && <div className="muted" style={{ marginTop: 4, whiteSpace: 'normal', maxWidth: 220 }}>{d.error ? 'Error en el plan: ' + d.error.slice(0, 200) : 'Plan pendiente'}</div>}
                       {!d.agendo && <div style={{ marginTop: 6 }}><Contactado id={d.id} marcado={!!d.contactado} /></div>}
                     </td>
                     <td style={{ minWidth: 260, fontSize: 13 }}>{mensaje(d)}</td>
