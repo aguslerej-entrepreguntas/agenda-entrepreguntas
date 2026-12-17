@@ -6,6 +6,7 @@ const ITEMS = [
   ['/admin/equipo', 'Equipo'],
   ['/admin/eventos', 'Eventos'],
   ['/admin/reservas', 'Reservas'],
+  ['/admin/diagnosticos', 'Diagnósticos'],
   ['/admin/google', 'Google'],
 ];
 
