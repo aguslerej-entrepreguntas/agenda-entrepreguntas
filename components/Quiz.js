@@ -2,14 +2,16 @@
 import { useEffect, useRef, useState } from 'react';
 import Telefono from './Telefono';
 import { evento } from '@/lib/pixel';
+import { BASE } from '@/lib/base';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const telefonoValido = (v) => { const d = v.replace(/\D/g, ''); return v.startsWith('+') && d.length >= 8 && d.length <= 15; };
+const OTRO = '__otro';
 
 export default function Quiz({ preguntas }) {
   // paso 0 = portada, 1..n = preguntas, n+1 = datos de contacto
   const [paso, setPaso] = useState(0);
-  const [resp, setResp] = useState({});
+  const [resp, setResp] = useState({});   // opciones/texto/numero: string · multi: array
   const [otro, setOtro] = useState({});
   const [datos, setDatos] = useState({ nombre: '', email: '', whatsapp: '', instagram: '', web: '' });
   const [zona, setZona] = useState('America/Argentina/Buenos_Aires');
@@ -26,20 +28,48 @@ export default function Quiz({ preguntas }) {
   useEffect(() => () => clearTimeout(avance.current), []);
 
   const q = paso >= 1 && paso <= n ? preguntas[paso - 1] : null;
-  const valor = (p) => (resp[p.id] === '__otro' ? (otro[p.id] || '').trim() : String(resp[p.id] || '').trim());
+
+  /** Valor final de una pregunta, como lo espera el servidor. */
+  function valor(p) {
+    const v = resp[p.id];
+    if (p.tipo === 'multi') {
+      const lista = (v || []).filter((x) => x !== OTRO);
+      if ((v || []).includes(OTRO) && (otro[p.id] || '').trim()) lista.push(otro[p.id].trim());
+      return lista;
+    }
+    return String(v ?? '').trim();
+  }
 
   function elegir(op) {
     setResp((r) => ({ ...r, [q.id]: op }));
-    if (op === '__otro') return;
     clearTimeout(avance.current);
     avance.current = setTimeout(() => setPaso((p) => p + 1), 260);
   }
 
+  function alternar(op) {
+    setError('');
+    setResp((r) => {
+      const actual = r[q.id] || [];
+      return { ...r, [q.id]: actual.includes(op) ? actual.filter((x) => x !== op) : [...actual, op] };
+    });
+  }
+
   function seguir() {
-    if (!valor(q)) return setError(q.tipo === 'texto_largo' ? 'Contanos un poco sobre tu experiencia.' : 'Elegí una opción.');
-    if (q.tipo === 'texto_largo' && valor(q).length < 15) return setError('Contanos un poco más: cuanto más concreto, mejor sale tu plan.');
+    const v = valor(q);
+    if (q.tipo === 'multi') {
+      if ((resp[q.id] || []).includes(OTRO) && !(otro[q.id] || '').trim()) return setError('Contanos cuál es la otra.');
+      if (!v.length) return setError('Elegí al menos una opción.');
+    } else if (q.tipo === 'numero') {
+      const num = Number(v.replace(',', '.'));
+      if (v === '' || !Number.isFinite(num) || num < q.min || num > q.max) return setError('Poné un número de ' + q.unidad + '.');
+    } else {
+      if (!v) return setError('Completá tu respuesta para seguir.');
+      if (q.tipo === 'texto_largo' && v.length < 15) return setError('Contanos un poco más: cuanto más concreto, mejor sale tu plan.');
+    }
     setPaso(paso + 1);
   }
+
+  const alEnter = (e) => { if (e.key === 'Enter') { e.preventDefault(); seguir(); } };
 
   async function enviar(e) {
     e.preventDefault();
@@ -55,14 +85,14 @@ export default function Quiz({ preguntas }) {
 
     setEnviando(true);
     try {
-      const r = await fetch('/api/plan', {
+      const r = await fetch(BASE + '/api/plan', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...datos, respuestas, origen }),
       });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error);
       evento('Lead');
-      window.location.assign('/plan/' + j.token);
+      window.location.assign(BASE + '/plan/' + j.token);
       return;
     } catch (err) {
       setError(err.message || 'No pudimos enviar tus respuestas. Probá de nuevo.');
@@ -75,16 +105,16 @@ export default function Quiz({ preguntas }) {
       <div className="qz">
         <div className="qz-hero">
           <div className="logo">entrepreguntas<span>.</span></div>
-          <p className="qz-kicker">Diagnóstico gratuito · 3 minutos</p>
+          <p className="qz-kicker">Diagnóstico gratuito · 4 minutos</p>
           <h1>¿Tu experiencia corporativa ya puede ser un negocio de consultoría?</h1>
-          <p className="qz-bajada">Respondé {n} preguntas y recibí un plan hecho para vos: a quién ayudar, qué ofrecer y qué hacer en tus primeros 90 días.</p>
+          <p className="qz-bajada">Respondé {n} preguntas y recibí tu propuesta armada: a quién venderle, qué prometerle, con qué método y cuánto cobrar.</p>
           <button className="btn naranja qz-cta" onClick={() => setPaso(1)}>Empezar mi diagnóstico</button>
           <p className="qz-nota">Lo ves en pantalla apenas terminás y te llega por mail.</p>
         </div>
         <div className="qz-incluye">
-          <div><b>01</b><h3>Tu nicho</h3><p>A quién conviene ayudar primero con lo que ya sabés hacer.</p></div>
-          <div><b>02</b><h3>Tu primer servicio</h3><p>Qué ofrecer, qué resultado deja y cómo se entrega.</p></div>
-          <div><b>03</b><h3>Tus primeros 90 días</h3><p>Las acciones de posicionamiento, visibilidad y ventas para arrancar.</p></div>
+          <div><b>01</b><h3>Tu nicho</h3><p>A quién venderle primero, según los rubros donde trabajaste.</p></div>
+          <div><b>02</b><h3>Tu método</h3><p>La promesa y los 3 pilares de tu servicio, con un primer resultado rápido.</p></div>
+          <div><b>03</b><h3>Tu precio</h3><p>Cuánto cobrar, por cuánto tiempo y cuántos clientes necesitás para tu objetivo.</p></div>
         </div>
         <p className="g-firma">Tu experiencia ya vale. Falta que se note afuera.</p>
       </div>
@@ -92,6 +122,7 @@ export default function Quiz({ preguntas }) {
   }
 
   const progreso = Math.round(((paso - 1) / (n + 1)) * 100);
+  const sel = q?.tipo === 'multi' ? (resp[q.id] || []) : [];
 
   return (
     <div className="qz">
@@ -108,20 +139,47 @@ export default function Quiz({ preguntas }) {
 
           {q.tipo === 'opciones' && (
             <div className="qz-opciones">
-              {[...q.opciones, ...(q.otro ? ['__otro'] : [])].map((op) => (
-                <button type="button" key={op} className={'qz-op' + (resp[q.id] === op ? ' sel' : '')} onClick={() => elegir(op)}>
-                  {op === '__otro' ? 'Otra' : op}
-                </button>
+              {q.opciones.map((op) => (
+                <button type="button" key={op} className={'qz-op' + (resp[q.id] === op ? ' sel' : '')} onClick={() => elegir(op)}>{op}</button>
               ))}
-              {resp[q.id] === '__otro' && (
-                <>
-                  <input type="text" autoFocus placeholder="¿Cuál?" value={otro[q.id] || ''}
-                    onChange={(e) => setOtro((o) => ({ ...o, [q.id]: e.target.value }))}
-                    onKeyDown={(e) => { if (e.key === 'Enter') seguir(); }} />
-                  <button className="btn grande" onClick={seguir}>Continuar</button>
-                </>
-              )}
             </div>
+          )}
+
+          {q.tipo === 'multi' && (
+            <>
+              <div className="qz-opciones">
+                {[...q.opciones, ...(q.otro ? [OTRO] : [])].map((op) => (
+                  <button type="button" key={op} aria-pressed={sel.includes(op)} className={'qz-op qz-multi' + (sel.includes(op) ? ' sel' : '')} onClick={() => alternar(op)}>
+                    <span className="qz-check" aria-hidden="true">{sel.includes(op) ? '✓' : ''}</span>
+                    {op === OTRO ? 'Otra' : op}
+                  </button>
+                ))}
+                {sel.includes(OTRO) && (
+                  <input type="text" autoFocus placeholder="¿Cuál?" value={otro[q.id] || ''}
+                    onChange={(e) => setOtro((o) => ({ ...o, [q.id]: e.target.value }))} onKeyDown={alEnter} />
+                )}
+              </div>
+              <button className="btn grande" onClick={seguir}>Continuar{sel.length ? ` (${sel.length})` : ''}</button>
+            </>
+          )}
+
+          {q.tipo === 'numero' && (
+            <>
+              <div className="qz-numero">
+                <input type="number" inputMode="numeric" autoFocus min={q.min} max={q.max} placeholder="0"
+                  value={resp[q.id] ?? ''} onChange={(e) => setResp((r) => ({ ...r, [q.id]: e.target.value }))} onKeyDown={alEnter} />
+                <span>{q.unidad}</span>
+              </div>
+              <button className="btn grande" onClick={seguir}>Continuar</button>
+            </>
+          )}
+
+          {q.tipo === 'texto' && (
+            <>
+              <input type="text" className="qz-texto" autoFocus placeholder={q.placeholder} value={resp[q.id] || ''}
+                onChange={(e) => setResp((r) => ({ ...r, [q.id]: e.target.value }))} onKeyDown={alEnter} />
+              <button className="btn grande" onClick={seguir}>Continuar</button>
+            </>
           )}
 
           {q.tipo === 'texto_largo' && (
@@ -150,7 +208,7 @@ export default function Quiz({ preguntas }) {
           <input type="text" name="web" tabIndex={-1} autoComplete="off" className="oculto" value={datos.web} onChange={(e) => setDatos({ ...datos, web: e.target.value })} />
           {error && <div className="error">{error}</div>}
           <button className="btn naranja grande" disabled={enviando}>{enviando ? 'Enviando…' : 'Ver mi plan'}</button>
-          <p className="muted" style={{ marginTop: 12, textAlign: 'center' }}>Usamos tus datos solo para mandarte el plan y contactarte. <a href="/privacidad">Privacidad</a></p>
+          <p className="muted" style={{ marginTop: 12, textAlign: 'center' }}>Usamos tus datos solo para mandarte el plan y contactarte. <a href={BASE + '/privacidad'}>Privacidad</a></p>
         </form>
       )}
     </div>

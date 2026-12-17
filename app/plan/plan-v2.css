@@ -1,0 +1,32 @@
+/* ───── Quiz v2: varias opciones, número y texto corto ───── */
+.qz-multi { display: flex; align-items: center; gap: 12px; }
+.qz-check { flex: 0 0 22px; height: 22px; border-radius: 6px; border: 1.5px solid var(--linea); display: grid; place-items: center; font-size: 13px; font-weight: 700; background: #fff; color: var(--azul); }
+.qz-op.sel .qz-check { border-color: #fff; }
+.qz-numero { display: flex; align-items: center; gap: 12px; margin-top: 20px; }
+.qz-numero input { width: 140px; font-size: 28px; font-weight: 600; text-align: center; padding: 12px; }
+.qz-numero span { font-size: 18px; color: var(--gris); }
+.qz-paso input.qz-texto { margin-top: 16px; padding: 14px; }
+
+/* ───── Plan v2 ───── */
+.pl-paso { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--azul); color: #fff; font-size: 15px; margin-right: 10px; vertical-align: 2px; }
+.pl-lista { margin: 6px 0 0; padding-left: 18px; }
+.pl-lista li { margin-bottom: 6px; line-height: 1.45; }
+.pl-cita { margin: 14px 0 0; padding: 10px 14px; border-left: 3px solid var(--naranja); background: #FFF8F4; border-radius: 0 10px 10px 0; font-style: italic; line-height: 1.45; color: #33354F; }
+.pl-promesa { font-family: 'Bricolage Grotesque', sans-serif; font-size: 26px !important; font-weight: 700; color: var(--naranja); line-height: 1.2 !important; margin: 6px 0 12px !important; letter-spacing: -0.02em; }
+.pl-res { margin: 0; line-height: 1.5; font-size: 15px; }
+.pl-quick { margin: 12px 0 0; padding: 10px 12px; background: var(--azul-suave); border-radius: 10px; font-size: 14px; line-height: 1.45; }
+.pl-programa { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; }
+.pl-dato { margin: 0; line-height: 1.5; }
+.pl-entregables { margin: 6px 0 0; padding-left: 18px; }
+.pl-entregables li { margin-bottom: 7px; line-height: 1.45; font-size: 15px; }
+.pl-precio { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+.pl-precio .pl-etq, .pl-precio .muted { color: #A9ABC4; }
+.pl-precio p { margin: 0; line-height: 1.5; }
+.pl-monto { font-family: 'Bricolage Grotesque', sans-serif; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; margin: 6px 0 6px !important; line-height: 1.1 !important; }
+.pl-entrada { margin-top: 12px !important; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.15); font-size: 14px; }
+.pl-cuenta { margin-top: 12px !important; padding: 10px 12px; background: rgba(255,106,43,.18); border-radius: 10px; font-size: 14px; }
+.pl-aviso { text-align: center; color: var(--gris); font-size: 13px; margin-top: 26px; }
+@media (max-width: 700px) {
+  .pl-programa { grid-template-columns: 1fr; }
+  .pl-promesa { font-size: 22px !important; }
+}
