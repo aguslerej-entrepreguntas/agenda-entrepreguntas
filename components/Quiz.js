@@ -37,7 +37,17 @@ export default function Quiz({ preguntas }) {
       if ((v || []).includes(OTRO) && (otro[p.id] || '').trim()) lista.push(otro[p.id].trim());
       return lista;
     }
+    if (p.tipo === 'rubros') return (v || []).filter((f) => (f?.rubro || '').trim()).map((f) => ({ rubro: f.rubro.trim(), anios: String(f.anios ?? '').trim() }));
     return String(v ?? '').trim();
+  }
+
+  function setRubro(i, campo, val) {
+    setError('');
+    setResp((r) => {
+      const filas = [...(r[q.id] || [])];
+      filas[i] = { ...(filas[i] || {}), [campo]: val };
+      return { ...r, [q.id]: filas };
+    });
   }
 
   function elegir(op) {
@@ -59,6 +69,12 @@ export default function Quiz({ preguntas }) {
     if (q.tipo === 'multi') {
       if ((resp[q.id] || []).includes(OTRO) && !(otro[q.id] || '').trim()) return setError('Contanos cuál es la otra.');
       if (!v.length) return setError('Elegí al menos una opción.');
+    } else if (q.tipo === 'rubros') {
+      const filas = resp[q.id] || [];
+      if (!v.length) return setError('Contanos al menos un rubro donde trabajaste.');
+      const sinAnios = filas.some((f) => (f?.rubro || '').trim() && (String(f.anios ?? '').trim() === '' || !(Number(f.anios) >= 0) || Number(f.anios) > 60));
+      if (sinAnios) return setError('Poné los años en cada rubro que escribiste.');
+      if (filas.some((f) => !(f?.rubro || '').trim() && String(f?.anios ?? '').trim() !== '')) return setError('Te faltó escribir el rubro en una de las filas.');
     } else if (q.tipo === 'numero') {
       const num = Number(v.replace(',', '.'));
       if (v === '' || !Number.isFinite(num) || num < q.min || num > q.max) return setError('Poné un número de ' + q.unidad + '.');
@@ -169,6 +185,26 @@ export default function Quiz({ preguntas }) {
                 <input type="number" inputMode="numeric" autoFocus min={q.min} max={q.max} placeholder="0"
                   value={resp[q.id] ?? ''} onChange={(e) => setResp((r) => ({ ...r, [q.id]: e.target.value }))} onKeyDown={alEnter} />
                 <span>{q.unidad}</span>
+              </div>
+              <button className="btn grande" onClick={seguir}>Continuar</button>
+            </>
+          )}
+
+          {q.tipo === 'rubros' && (
+            <>
+              <div className="qz-rubros">
+                <div className="qz-rubros-cab"><span>Rubro</span><span>Años</span></div>
+                {Array.from({ length: q.filas }, (_, i) => {
+                  const f = (resp[q.id] || [])[i] || {};
+                  return (
+                    <div className="qz-rubros-fila" key={i}>
+                      <input type="text" autoFocus={i === 0} aria-label={'Rubro ' + (i + 1)} placeholder={q.placeholder?.[i]}
+                        value={f.rubro || ''} onChange={(e) => setRubro(i, 'rubro', e.target.value)} onKeyDown={alEnter} />
+                      <input type="number" inputMode="numeric" min={0} max={60} aria-label={'Años en el rubro ' + (i + 1)} placeholder="0"
+                        value={f.anios ?? ''} onChange={(e) => setRubro(i, 'anios', e.target.value)} onKeyDown={alEnter} />
+                    </div>
+                  );
+                })}
               </div>
               <button className="btn grande" onClick={seguir}>Continuar</button>
             </>
