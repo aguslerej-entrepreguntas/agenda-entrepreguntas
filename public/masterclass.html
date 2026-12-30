@@ -18,11 +18,11 @@
 <script>
 /* ───── LO QUE CAMBIA EN CADA EDICIÓN ───── */
 var EDICION = {
-  // Con hora de Argentina, por ejemplo '2027-01-23T10:00:00-03:00'. Vacío = "Fecha a confirmar" y sin contador.
-  inicio: '',
-  dia: '',   // por ejemplo 'Sábado 23/1'
-  hora: '',  // por ejemplo '10 hs'
-  whatsapp: 'https://chat.whatsapp.com/I4Aud46FEKb7eNNy3Aerva?mode=gi_t'
+  // Hora de Argentina. Vacío = "Fecha a confirmar" y sin contador.
+  inicio: '2027-01-16T10:00:00-03:00',
+  dia: 'Sábado 16/1',
+  hora: '10 hs',
+  whatsapp: ''  // link del grupo de esta edición. Vacío = no se muestra el botón.
 };
 /* Formulario de la landing de MailerLite: mismo grupo y misma automatización. */
 var MAILERLITE = 'https://assets.mailerlite.com/jsonp/652881/pages/110712569202738978/subscribe';
@@ -151,6 +151,18 @@ footer{padding:1.75rem 0;color:var(--gris);font-size:.9rem}
   .fases li{min-height:calc(15rem + var(--n)*3.25rem);display:flex;flex-direction:column}
   .yo .grid{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:4rem;align-items:start}
 }
+@media (max-width:899px){
+  .portada{padding-top:1.25rem}
+  .portada .grid{margin-top:1.25rem;gap:1.5rem}
+  .para{font-size:.98rem}
+  .portada h1{font-size:clamp(1.95rem,8vw,3.2rem);text-wrap:wrap;margin-top:.75rem}
+  .ir{margin-top:1.25rem}
+  .metodo{margin-top:1.1rem;font-size:1rem;line-height:1.5}
+  .cuando{margin-top:1.25rem;padding-top:1rem}
+  .dia{font-size:1.45rem}
+}
+@media (max-width:639px){.btn.corto{display:block;width:100%}}
+@media (min-width:900px){.ir{display:none}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -164,6 +176,7 @@ footer{padding:1.75rem 0;color:var(--gris);font-size:.9rem}
       <div>
         <p class="para">Exclusivo para corporativos con +15 años de experiencia que quieren construir un negocio de consultoría sin ser influencers.</p>
         <h1>Convertí tu experiencia corporativa en un servicio de consultoría y vendelo en Instagram con anuncios simples.</h1>
+        <a class="btn ir" href="#registro">Inscribirme al evento gratuito</a>
         <p class="metodo">Este es el método que ya usaron más de 250 profesionales para vender sus programas de mentoring y consultoría (incluso sin experiencia generando contenido).</p>
         <div class="cuando">
           <div>
@@ -212,7 +225,7 @@ footer{padding:1.75rem 0;color:var(--gris);font-size:.9rem}
     <dl>
       <div><dt>Vivo</dt><dd>La Masterclass será en vivo para una mejor experiencia. Vas a poder hacer las preguntas que quieras.</dd></div>
       <div><dt>Vía Zoom</dt><dd>Al registrarte, accederás a un grupo de WhatsApp en donde enviaremos el link para que accedas vía Zoom.</dd></div>
-      <div><dt>Gratis</dt><dd>Esta es una experiencia gratuita de 90 minutos. Podés reservar tu cupo ahora para obtener el mismo paso a paso que más de 150 profesionales para vender sus servicios en Instagram.</dd></div>
+      <div><dt>Gratis</dt><dd>Esta es una experiencia gratuita de 90 minutos. Podés reservar tu cupo ahora para obtener el mismo paso a paso que más de 250 profesionales para vender sus servicios en Instagram.</dd></div>
     </dl>
     <a class="btn" href="#registro">Quiero inscribirme ahora</a>
   </div>
@@ -278,11 +291,12 @@ footer{padding:1.75rem 0;color:var(--gris);font-size:.9rem}
 
   // Fecha y contador
   if (EDICION.dia) {
-    $('[data-dia]').textContent = EDICION.dia;
+    $('[data-dia]').textContent = 'Masterclass: ' + EDICION.dia.toLowerCase();
     $('[data-espera]').textContent = 'Te esperamos el ' + EDICION.dia.toLowerCase() + ' en la Masterclass. ';
   }
   if (EDICION.hora) $('[data-hora]').textContent = EDICION.hora + ' ';
-  $('[data-wa]').href = EDICION.whatsapp;
+  if (EDICION.whatsapp) $('[data-wa]').href = EDICION.whatsapp;
+  else $('[data-wa]').hidden = true;
   var fin = Date.parse(EDICION.inicio);
   if (fin > Date.now()) {
     var tic = function () {
