@@ -83,10 +83,18 @@ section h2{font-size:clamp(1.8rem,5.6vw,2.75rem);font-weight:700;line-height:1.0
 .casos ul{list-style:none;margin:2rem 0 2.5rem;padding:0;display:grid;gap:1.5rem 1.75rem}
 .casos li{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,12fr);grid-template-rows:auto 1fr;column-gap:1rem}
 .casos li .foto{grid-row:1/3;align-self:start}
-.casos .foto{overflow:hidden;border-radius:8px;aspect-ratio:16/9;background:var(--tinta)}
+.casos .foto{display:block;position:relative;overflow:hidden;border-radius:8px;aspect-ratio:16/9;background:var(--tinta)}
 .casos img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.casos .foto::after{content:'';position:absolute;left:.5rem;bottom:.5rem;width:2.5rem;height:2.5rem;border-radius:50%;background:var(--naranja) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6.5v11l9-5.5z' fill='%2314152B'/%3E%3C/svg%3E") center/1.6rem no-repeat}
+.casos .foto:hover::after{background-color:#ff8a57}
 .casos h3{font-size:1.2rem;font-weight:700}
 .casos li p{margin-top:.2rem;color:var(--gris);line-height:1.5}
+
+/* Reproductor */
+#video{width:min(960px,calc(100vw - 1.5rem));max-width:none;padding:0;border:0;background:none;overflow:visible}
+#video::backdrop{background:rgba(10,11,30,.88)}
+#video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:8px;background:#000}
+#video button{display:block;margin:0 0 .6rem auto;padding:.6rem 1rem;border:0;border-radius:8px;background:#fff;color:var(--tinta);font:600 1rem/1.2 var(--txt);cursor:pointer}
 
 /* Cómo es */
 .como{background:var(--suave)}
@@ -203,12 +211,12 @@ footer{padding:1.75rem 0;color:var(--gris);font-size:.9rem}
   <div class="w">
     <h2>Personas que ya implementaron este método</h2>
     <ul>
-      <li><div class="foto"><img loading="lazy" src="https://storage.mlcdn.com/account_image/652881/MmHJIgMP4agUNb1QojOEErNLNmKWfcxVqk8irDKv.png" alt=""></div><h3>Entrenador</h3><p>De 1000 USD/mes y en relación de dependencia a 12 ventas de 800 USD en 30 días y renunciar.</p></li>
-      <li><div class="foto"><img loading="lazy" src="https://storage.mlcdn.com/account_image/652881/bDZlStr1qxOfzrnVSu4LmiQdEiyTtaEXZbBj97cw.png" alt=""></div><h3>Mentoring</h3><p>Del miedo a la cámara a crear un negocio de $5000 USD en 60 días.</p></li>
-      <li><div class="foto"><img loading="lazy" src="https://storage.mlcdn.com/account_image/652881/Fw1avL3vaANPiFKeyRfit3uytaWdTpb8huO92OOR.png" alt=""></div><h3>Consultora</h3><p>De la corpo a cerrar 22 clientes en 4 meses.</p></li>
-      <li><div class="foto"><img loading="lazy" src="https://storage.mlcdn.com/account_image/652881/wHwKl73u6iT1ZPrWhgf219DDHQoyUEnJlIwFgAFG.png" alt=""></div><h3>Consultora</h3><p>1 venta de consultoría por semana.</p></li>
-      <li><div class="foto"><img loading="lazy" src="https://storage.mlcdn.com/account_image/652881/gRfBhRQ2ShNIfeoL3PTR7uPN2QLvm1dNXuVRry9x.png" alt=""></div><h3>Coach</h3><p>30.000 USD/mes con su programa de mentoring.</p></li>
-      <li><div class="foto"><img loading="lazy" src="https://storage.mlcdn.com/account_image/652881/Hkv8f1fJtg7DTgDPI8y4iovL7YJHKIdOrvsx8YBM.png" alt=""></div><h3>Psicóloga</h3><p>Triplicó sus precios y sus ingresos.</p></li>
+      <li><a class="foto" href="https://www.youtube.com/watch?v=vPA1o8DvL4U" data-video="vPA1o8DvL4U" target="_blank" rel="noopener" aria-label="Ver el video de Juli, entrenador"><img loading="lazy" src="https://i.ytimg.com/vi/vPA1o8DvL4U/maxresdefault.jpg" alt=""></a><h3>Entrenador</h3><p>De 1000 USD/mes y en relación de dependencia a 12 ventas de 800 USD en 30 días y renunciar.</p></li>
+      <li><a class="foto" href="https://www.youtube.com/watch?v=V8cVXHxLyQM" data-video="V8cVXHxLyQM" target="_blank" rel="noopener" aria-label="Ver el video de Emi, mentoring"><img loading="lazy" src="https://i.ytimg.com/vi/V8cVXHxLyQM/maxresdefault.jpg" alt=""></a><h3>Mentoring</h3><p>Del miedo a la cámara a crear un negocio de $5000 USD en 60 días.</p></li>
+      <li><a class="foto" href="https://www.youtube.com/watch?v=Q9PaSgisrjk" data-video="Q9PaSgisrjk" target="_blank" rel="noopener" aria-label="Ver el video de Gigi, consultora"><img loading="lazy" src="https://i.ytimg.com/vi/Q9PaSgisrjk/maxresdefault.jpg" alt=""></a><h3>Consultora</h3><p>De la corpo a cerrar 22 clientes en 4 meses.</p></li>
+      <li><a class="foto" href="https://www.youtube.com/watch?v=KAQeLZj8OQo" data-video="KAQeLZj8OQo" target="_blank" rel="noopener" aria-label="Ver el video de Georgi, consultora"><img loading="lazy" src="https://i.ytimg.com/vi/KAQeLZj8OQo/maxresdefault.jpg" alt=""></a><h3>Consultora</h3><p>1 venta de consultoría por semana.</p></li>
+      <li><a class="foto" href="https://www.youtube.com/watch?v=sUkQO0ykzzM" data-video="sUkQO0ykzzM" target="_blank" rel="noopener" aria-label="Ver el video de Ale, coach"><img loading="lazy" src="https://i.ytimg.com/vi/sUkQO0ykzzM/maxresdefault.jpg" alt=""></a><h3>Coach</h3><p>30.000 USD/mes con su programa de mentoring.</p></li>
+      <li><a class="foto" href="https://www.youtube.com/watch?v=BgrJr6wgUMA" data-video="BgrJr6wgUMA" target="_blank" rel="noopener" aria-label="Ver el video de Irene, psicóloga"><img loading="lazy" src="https://i.ytimg.com/vi/BgrJr6wgUMA/maxresdefault.jpg" alt=""></a><h3>Psicóloga</h3><p>Triplicó sus precios y sus ingresos.</p></li>
     </ul>
     <a class="btn corto" href="#registro">Quiero inscribirme ahora</a>
   </div>
@@ -267,6 +275,8 @@ footer{padding:1.75rem 0;color:var(--gris);font-size:.9rem}
 <footer><div class="w">© Entrepreguntas</div></footer>
 </div>
 
+<dialog id="video" aria-label="Video del testimonio"><button type="button">Cerrar</button><div></div></dialog>
+
 <div id="gracias" tabindex="-1" hidden>
   <div class="w">
     <div class="logo">entrepreguntas<i>.</i></div>
@@ -302,6 +312,26 @@ footer{padding:1.75rem 0;color:var(--gris);font-size:.9rem}
     $('#reloj').hidden = false;
     var t = setInterval(tic, 1000);
     tic();
+  }
+
+  // Testimonios: el video se abre acá mismo, sin salir de la landing
+  var video = $('#video'), marco = $('#video div');
+  if (video.showModal) {
+    document.querySelectorAll('[data-video]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        var f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + a.dataset.video + '?autoplay=1&rel=0&playsinline=1';
+        f.title = a.getAttribute('aria-label');
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.referrerPolicy = 'strict-origin-when-cross-origin';
+        marco.replaceChildren(f);
+        video.showModal();
+      });
+    });
+    video.addEventListener('click', function (e) { if (e.target === video || e.target.tagName === 'BUTTON') video.close(); });
+    video.addEventListener('close', function () { marco.replaceChildren(); });
   }
 
   // Registro: el mismo envío que hace la landing de MailerLite
